@@ -38,7 +38,7 @@ Install these from the Arduino IDE's Library Manager, and accept the extra libra
 
 1. Open `GPSClock.ino` in the Arduino IDE.
 2. Choose **Arduino Nano** as the board, then select its port.
-3. Under **Tools > Processor**, choose **ATmega328P (Old Bootloader)** or **ATmega328P**. If one fails to upload, try the other.
+3. Leave **Tools > Processor** on the default, **ATmega328P**. If the upload fails, try **ATmega328P (Old Bootloader)**.
 4. Upload.
 
 The display shows `--:--` until the GPS has the time. This can take a few minutes and is fastest near a window.
