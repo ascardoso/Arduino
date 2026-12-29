@@ -39,8 +39,9 @@ at the same time. Close the Serial Monitor or leave it open; either is fine.
 | 1N4148 across 6N139 pins 2 and 3 | stripe (cathode) on pin 2 |
 | 6N139 pin 8 | XIAO 5V |
 | 6N139 pin 5 | XIAO GND |
-| 6N139 pin 6 | XIAO D7, and 1k from there to **3V3** (never to 5V) |
-| 6N139 pin 7 | 10k to GND (4.7k if notes are missed) |
+| 6N139 pin 6 | XIAO D7, and 390 ohm from there to **3V3** (never to 5V) |
+| 6N139 pin 7 | leave open (first thing to experiment with if notes are missed) |
+| 100 nF capacitor | across 6N139 pins 8 and 5 |
 | DIN pin 2 (shield) | not connected |
 
 If you already have the 6N139 input stage from another build, use it: its output goes
