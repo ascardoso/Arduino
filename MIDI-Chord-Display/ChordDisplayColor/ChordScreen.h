@@ -93,18 +93,42 @@ inline Role roleOf(int note, const chord::Result &r) {
   }
 }
 
+// The keyboard always shows two octaves, so the keys stay large. This picks the two
+// that hold the most notes; when tied, the higher ones, so a low bass note is left out first.
+inline int firstKey(const chord::Notes &n) {
+  int best = 48, most = 0;                          // C3-B4 at rest
+  for (int c = 0; c + 23 < 128; c += 12) {
+    int k = 0;
+    for (int m = c; m < c + 24; m++) k += n.on[m];
+    if (k && k >= most) { most = k; best = c; }
+  }
+  // Keep a narrow chord in the lower octave, with free keys above it
+  if (best >= 12) {
+    int k = 0;
+    for (int m = best - 12; m < best + 12; m++) k += n.on[m];
+    if (k == most && n.high() >= best + 12) return best;
+  }
+  int lowIn = best;
+  while (lowIn < best + 23 && !n.on[lowIn]) lowIn++;
+  if (most && lowIn >= best + 12 && best + 35 < 128) best += 12;
+  return best;
+}
+
+// A thin map of all 88 keys above the keyboard: the brighter part is what the keyboard
+// shows, and every held note has a colored mark, also those outside it.
+inline void overview(const chord::Notes &n, const chord::Result &r) {
+  const int y = 151, h = 9, first = firstKey(n);
+  auto xOf = [](int m) { m = m < 21 ? 21 : m > 109 ? 109 : m; return KB_X + (m - 21) * (W - 2 * KB_X) / 88; };
+  for (int j = y; j < y + h; j++)
+    for (int x = KB_X; x < W - KB_X; x++)
+      pixels[j][x] = SOFT * 16 + (x >= xOf(first) && x < xOf(first + 24) ? 8 : 3);
+  for (int m = 0; m < 128; m++)
+    if (n.on[m]) { const int x = xOf(m > 108 ? 108 : m); fill(x - 1, y - 2, 7, h + 4, BG); fill(x, y - 2, 5, h + 4, roleOf(m, r).color); }
+}
+
 inline void keyboard(const chord::Notes &n, const chord::Result &r, bool flats) {
   const char *const *NAMES = flats ? chord::FLAT : chord::SHARP;
-  const int lo = n.low(), hi = n.high();
-  int first = 48, last = 71;                        // C3-B4 at rest
-  if (lo >= 0) {
-    first = lo / 12 * 12;
-    int oct = hi / 12 - lo / 12 + 1;
-    if (oct < 2) { oct = 2; if (first >= 108) first = 96; }
-    last = first + oct * 12 - 1;
-    if (oct > 4) { first = 21; last = 108; if (lo < 21) first = 0; }   // the whole piano
-    if (hi > last || last > 127) last = 127;
-  }
+  const int first = firstKey(n), last = first + 23;
   int whites = 0;
   for (int m = first; m <= last; m++) whites += !isBlack(m);
   const int w = (W - 2 * KB_X) / whites, x0 = (W - w * whites) / 2;
@@ -179,6 +203,7 @@ inline void draw(const chord::Notes &n, bool flats) {
       break;
     }
   }
+  overview(n, r);
   keyboard(n, r, flats);
 }
 

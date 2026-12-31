@@ -24,6 +24,10 @@ Shows the chord you play over MIDI on a 3.5" 480 x 320 IPS screen, with each cho
 
 Leave SDO, the CTP pins and SD_CS empty. Wire with USB unplugged.
 
+## What the keyboard shows
+Always two octaves, so the keys stay large: the two that hold the most notes. The strip above it is
+the whole piano. Its brighter part is what the keyboard shows, and each held note has a colored mark.
+
 ## Upload
 1. Keep all the files in a folder named `ChordDisplayColor` and open `ChordDisplayColor.ino`.
 2. Board: **Seeed XIAO RP2040**. No display library to install.
