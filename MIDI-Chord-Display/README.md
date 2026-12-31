@@ -1,8 +1,25 @@
 # MIDI Chord Display
 
-Seeed XIAO RP2040 + Waveshare 2.9" e-Paper Module (296 x 128, black/white).
+Plug in a MIDI keyboard, play, and see the chord: its name, inversion and notes on a
+small keyboard. Runs on a Seeed XIAO RP2040. No computer needed.
 
-## Wiring
+![The e-paper version on a breadboard, showing a C major chord](images/first-working-build.jpg)
+
+## Two versions
+
+| Folder | Display | Status |
+| ------ | ------- | ------ |
+| `MidiChordDisplay` | Waveshare 2.9" e-Paper Module (296 x 128, black/white) | Working, tested with a 5-pin MIDI keyboard |
+| `ChordDisplayColor` | 3.5" IPS, ST7796, SPI (480 x 320, color) | Compiles; not yet run on the real display |
+
+Both use the same MIDI input circuit and the same chord names. The rest of this page is
+about the e-paper version and the MIDI input. The color version has its own
+[README](ChordDisplayColor/README.md) with its wiring, which is different: its power
+goes to 5V.
+
+![Screens drawn by the color version's own code](images/color-screens.png)
+
+## E-paper wiring
 
 Go by the labels printed on the display board, not by wire colour.
 
@@ -84,7 +101,9 @@ If the port does not appear: hold B, plug in USB, release, upload again.
 | ------- | ----- |
 | "Busy Timeout!" in the Serial Monitor | BUSY, RST, VCC wiring; BS selector; then the other PANEL_VERSION |
 | Waveshare demo shows nothing and never continues | Same: the V1 demo waits on BUSY forever |
-| DIN MIDI does nothing | Swap DIN pins 4 and 5 (they mirror between front and solder side) |
+| DIN MIDI does nothing | Press the 6N139 firmly into the breadboard: legs that are not fully in look fine from above |
+| Still nothing | Upload `MidiInTest` and play. It prints every MIDI byte that reaches D7 |
+| `MidiInTest` shows 0 bytes | Swap DIN pins 4 and 5 (they mirror between front and solder side) |
 | Refreshes, but garbled or faint | The other PANEL_VERSION |
 
 ## Files
@@ -93,7 +112,22 @@ If the port does not appear: hold B, plug in USB, release, upload again.
 - `MidiInput.h`: MIDI parsing, held notes and sustain pedal. Also free of Arduino code.
 - `PanelV1.h/.cpp`: V1 display driver, copied from GxEPD2 (GPL-3.0) with adjustable contrast.
 - `ChordView.h`: draws the screen on any Adafruit_GFX surface.
+- `MidiInTest`: test sketch for the 5-pin input. Prints what arrives at D7.
 - `midi-bridge.html`: passes MIDI from the keyboard to the display through Chrome.
 - `MidiChordDisplay.ino`: pins, refresh policy, serial commands.
 
 On the keyboard: solid = a key being held; small ring = the same chord tone in another octave.
+
+## License
+
+Copyright (C) 2026 Antonio Cardoso
+
+GNU General Public License v3.0, see [LICENSE](LICENSE). You can use, change and share
+this project. If you share a changed version, share its source code under the same license.
+
+Parts by others keep their own terms:
+
+- `epd2in9` and `epd2in9_V2`: Waveshare's demos, under the permission notice in their files.
+- `PanelV1.h/.cpp`: adapted from GxEPD2 by Jean-Marc Zingg, GPL-3.0.
+- `ChordDisplayColor/Fonts.h`: made from Liberation Sans, SIL Open Font License
+  (`ChordDisplayColor/FONT-LICENSE.txt`).
